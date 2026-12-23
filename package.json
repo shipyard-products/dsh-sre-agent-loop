@@ -32,12 +32,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ai-workspace-lab/dsh-sre-agent-loop.git"
+    "url": "git+https://github.com/shipyard-products/dsh-sre-agent-loop.git"
   },
   "bugs": {
-    "url": "https://github.com/ai-workspace-lab/dsh-sre-agent-loop/issues"
+    "url": "https://github.com/shipyard-products/dsh-sre-agent-loop/issues"
   },
-  "homepage": "https://github.com/ai-workspace-lab/dsh-sre-agent-loop#readme",
+  "homepage": "https://github.com/shipyard-products/dsh-sre-agent-loop",
   "dsh": {
     "builtIn": false,
     "bundle": {
