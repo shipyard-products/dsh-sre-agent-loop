@@ -12,7 +12,8 @@
     "Source-Available-MITNC"
   ],
   "homepage": "https://xworktech.com/products/xworkmate/",
-  "screenshots": [],
-  "screenshotStatus": "NEED_SCREENSHOT",
+  "screenshots": [
+    "https://raw.githubusercontent.com/shipyard-products/dsh-sre-agent-loop/main/docs/screenshots/overview.png"
+  ],
   "summary": "SRE incident triage, RCA, isolated repair, and human review loop."
 }

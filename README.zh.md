@@ -8,7 +8,9 @@
 
 ## 插件展示截图
 
-NEED_SCREENSHOT：原截图包含生产主机名和故障信息，已移除。Market 上架前请在 `docs/screenshots/` 补充 1–3 张脱敏模拟数据截图。
+![SRE 团队角色与事件队列](./docs/screenshots/overview.png)
+
+XWorkmate.app 内置运行时 · Cloud-Web · 隔离演示环境
 
 ## 插件特性
 

@@ -8,7 +8,9 @@ An optional SRE incident workflow plugin for alert triage, evidence-based RCA, i
 
 ## Showcase
 
-NEED_SCREENSHOT: the previous screenshot was removed because it contained a production hostname and incident details. Add 1–3 redacted synthetic-data screenshots under `docs/screenshots/` before Market listing.
+![SRE team roles and incident queue](./docs/screenshots/overview.png)
+
+XWorkmate.app runtime · Cloud-Web · isolated demo profile
 
 ## Features
 
