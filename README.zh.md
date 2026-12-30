@@ -51,6 +51,9 @@ Webhook 签名密钥应存放在主机凭据库或 Vault 中，并由配置引�
 
 ## 关于 XWorkmate
 
+
+Powered by [XWork Technologies 官网](https://xworktech.com/)
+
 [XWorkmate](https://xworktech.com/products/xworkmate/) 是 DeepSeek Harness 开源发行版。本可选插件面向 XWorkmate v1.2.7 和 DSH 0.4.0-rc.1，提供 SRE 故障工作流。
 
 Desktop / Cloud-Web · Apache-2.0 + MITNC-1.0 · No-Anthropic (DSH plugin)
