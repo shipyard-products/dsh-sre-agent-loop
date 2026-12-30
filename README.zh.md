@@ -1,23 +1,52 @@
-# @ai-workspace-lab/dsh-sre-agent-loop
+[English](./README.md) | [简体中文](./README.zh.md)
 
-面向 **DeepSeek Harness (`dsh`)** 与 **XWorkmate** 的可选独立 SRE 闭环故障编排插件。
+# SRE Agent Loop
 
-- **可选独立插件（`builtIn: false`）**：对其他可选插件（`dsh-workbench-analytics`、`dsh-subagent-acp`、`dsh-connector-owl`、`dsh-connector-otel-prom`、`schedule`）保持零硬依赖，全部通过 `ctx.inject` 可选发现与优雅降级。
-- **多源告警归一化与风暴收敛**：
-  - 支持 **Prometheus Alertmanager Webhook v4**、**CloudEvents 1.0**、**Owl 事件** 及手动告警归一化为统一 `AlertEvent`。
-  - 支持常时间复杂度 HMAC-SHA256 签名校验（`sha256=<hex>` 或纯十六进制），并可在绑定 `connectors` + `credentials`（`vault-server`）时从 Vault KV v2（`kv/data/<scope>/svc.plus/services/sre-agent-loop/webhooks/<source>`）拉取密钥。
-  - 基于指纹的冷却窗口去重（默认 `300_000` ms），合并告警风暴并累计抑制次数，同时立即放行 `firing <-> resolved` 状态切换。
-- **最小权限 4-Bot AgentTeams 模板（`sre-closed-loop`）**：
-  - Captain `sre-navigator` 协同 `alert-oncall`（`sre-alert-oncall`）、`ops-analyst`（`sre-ops-readonly`）、`codeagent-fixer`（`sre-acp-worktree`）。
-  - 任务有向无环图：`t1-triage -> t2-rca -> t3-repair -> t4-review`，评审策略：`requirementsMinRounds: 1, codeMaxRounds: 3, maxRepairAttempts: 2`。
-- **主机工具与 HTTP 路由**：
-  - 工具：`sre_alert_triage`、`sre_write_rca_report`（写入 `./sre-reports/` 或 `./owl-reports/` 标准 Markdown 报告）、`sre_schedule_post_verify`。
-  - 路由：`GET /plugins/sre-agent-loop/{status,profile,incidents}` 与 `POST /plugins/sre-agent-loop/alerts`（支持桌面校验或 HMAC 签名鉴权）。
-- **内置 Agent Skills**：`skills/sre-incident-loop`、`skills/ops-rca`、`skills/alert-oncall`。
+可选的 SRE 告警处置插件，覆盖告警分诊、基于证据的 RCA、隔离修复和人工复核。
 
-## 开发与校验
+![XWorkmate v1.2.7](https://img.shields.io/badge/XWorkmate-v1.2.7-1455aa) ![DSH 0.4.0-rc.1](https://img.shields.io/badge/DSH-0.4.0--rc.1-1455aa) ![Apache-2.0 AND MITNC](https://img.shields.io/badge/License-Apache--2.0%20AND%20MITNC-087554) ![No-Anthropic](https://img.shields.io/badge/No--Anthropic-087554) ![Desktop / Cloud-Web](https://img.shields.io/badge/Desktop-Cloud--Web-485569)
 
-```bash
-pnpm install
-pnpm run check
+## 插件展示截图
+
+NEED_SCREENSHOT：原截图包含生产主机名和故障信息，已移除。Market 上架前请在 `docs/screenshots/` 补充 1–3 张脱敏模拟数据截图。
+
+## 插件特性
+
+- 将 Alertmanager、CloudEvents、Owl 和手动告警归一化，并按指纹去重。
+- 使用最小权限四 Agent 流程，从告警分诊、只读 RCA 到隔离 worktree 修复和人工复核。
+- 支持 HMAC Webhook 验签及可选 Vault KV v2 取密钥；密钥保留在主机凭据库。
+- 生成 Markdown 故障报告，可选联动 Workbench 与 Schedule 插件。
+
+## 安装与启用
+
+```sh
+dsh plugin add @ai-workspace-lab/dsh-sre-agent-loop
 ```
+
+在 DSH Market（`dshmarket`）搜索包名，安装到当前配置并启用。手动注册可使用包内补丁：
+
+```yaml
+- insert:
+    - id: sre-agent-loop
+      name: '@ai-workspace-lab/dsh-sre-agent-loop'
+```
+
+Webhook 签名密钥应存放在主机凭据库或 Vault 中，并由配置引用；不要把真实值粘贴到补丁或 Issue。
+
+## 兼容性矩阵
+
+| 组件 | 目标 |
+| --- | --- |
+| DSH | 0.4.0-rc.1 |
+| XWorkmate | v1.2.7 |
+| Node.js | ≥22 |
+| Desktop | 由本地 DSH 主机路由支持 |
+| Cloud-Web | 包含 Web 客户端和 Webhook 路由；待按部署环境验证 |
+
+## 协议与合规声明
+
+项目原创代码拟采用 [Apache-2.0](./LICENSE) AND [LicenseRef-MITNC-1.0](./LICENSE-MITNC-1.0)。MITNC 附加条款为 source-available 许可，限制 Anthropic 及其关联方；组合协议不属于 OSI 认可的开源许可。上游和第三方声明保持不变。插件不依赖 Anthropic SDK 或模型，也不要求使用 Claude Code。示例仅使用占位符。
+
+## 关于 XWorkmate
+
+[XWorkmate](https://xworktech.com/products/xworkmate/) 是 DeepSeek Harness 开源发行版。本可选插件面向 XWorkmate v1.2.7 和 DSH 0.4.0-rc.1，提供 SRE 故障工作流。

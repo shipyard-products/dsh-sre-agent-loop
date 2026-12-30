@@ -2,7 +2,7 @@
   "name": "@ai-workspace-lab/dsh-sre-agent-loop",
   "version": "0.1.0",
   "description": "Optional standalone SRE Closed-Loop Incident Orchestrator plugin for DeepSeek Harness (dsh), featuring Alertmanager/CloudEvents/Owl ingestion, storm deduplication, least-privilege AgentTeams SRE profiles, Markdown RCA reporting, and optional Workbench Kanban & Schedule post-verify integration.",
-  "license": "MIT",
+  "license": "Apache-2.0 AND LicenseRef-MITNC-1.0",
   "type": "module",
   "main": "./lib/index.js",
   "types": "./lib/index.d.ts",
@@ -25,7 +25,11 @@
     "skills",
     "README.md",
     "README.zh.md",
-    "LICENSE"
+    "LICENSE",
+    "LICENSE-MITNC-1.0",
+    "NOTICE",
+    "docs/screenshots/README.md",
+    "docs/dshmarket-entry.json"
   ],
   "publishConfig": {
     "access": "public"
@@ -51,7 +55,7 @@
       ]
     },
     "compatibility": {
-      "dsh": "0.2.0-rc.2 || >=0.2.1-rc.2 <0.2.3-0 || >=0.2.2-0 <0.2.3-0 || >=0.3.0-rc.1 <0.5.0-0",
+      "dsh": ">=0.3.0-rc.1 <0.5.0-0",
       "dshReleases": {
         "0.4.0-rc.1": "compatible"
       }
@@ -59,7 +63,7 @@
   },
   "engines": {
     "node": ">=22",
-    "dsh": "0.2.0-rc.2 || >=0.2.1-rc.2 <0.2.3-0 || >=0.2.2-0 <0.2.3-0 || >=0.3.0-rc.1 <0.5.0-0"
+    "dsh": ">=0.3.0-rc.1 <0.5.0-0"
   },
   "scripts": {
     "build": "tsdown",
@@ -69,6 +73,7 @@
     "check": "pnpm run typecheck && pnpm run test && pnpm run build"
   },
   "keywords": [
+    "dshmarket",
     "dsh",
     "dsh-plugin",
     "deepseek-harness",
@@ -81,11 +86,11 @@
     "agent-teams"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": ">=4.0.4 <5.0.0",
+    "@deepseek-ai/cordis": "^4.3.0",
     "@deepseek-ai/dsh-client-locale": "0.2.0-rc.2 || >=0.2.1-rc.2 <0.2.3-0 || >=0.2.2-0 <0.2.3-0 || >=0.3.0-rc.1 <0.5.0-0",
     "@deepseek-ai/dsh-client-ui-renderer": "0.2.0-rc.2 || >=0.2.1-rc.2 <0.2.3-0 || >=0.2.2-0 <0.2.3-0 || >=0.3.0-rc.1 <0.5.0-0",
     "@deepseek-ai/dsh-host-webserver": "0.2.0-rc.2 || >=0.2.1-rc.2 <0.2.3-0 || >=0.2.2-0 <0.2.3-0 || >=0.3.0-rc.1 <0.5.0-0",
-    "@deepseek-ai/schemastery": ">=3.18.4 <4.0.0",
+    "@deepseek-ai/schemastery": "^3.21.0",
     "react": "^18.2.0"
   },
   "devDependencies": {
