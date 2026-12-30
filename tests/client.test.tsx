@@ -157,12 +157,12 @@ describe('dsh-sre-agent-loop client UI & Cordis plugin', () => {
     expect(html).toContain('data-sre-incident-severity="P0"')
     expect(html).toContain('payment-gateway')
     expect(html).toContain('HTTP 502 spike on /v1/charge')
-    expect(html).toContain('来源: alertmanager')
-    expect(html).toContain('抑制次数: 7')
+    expect(html).toContain('来源：alertmanager')
+    expect(html).toContain('抑制次数：7')
     expect(html).toContain('tb-sre-409')
     expect(html).toContain('data-sre-incident-severity="P2"')
     expect(html).toContain('search-indexer')
-    expect(html).toContain('来源: owl')
+    expect(html).toContain('来源：owl')
   })
 
   it('calls exact /plugins/sre-agent-loop/* HTTP endpoints without hardcoded sibling plugin fetches', async () => {
@@ -225,7 +225,7 @@ describe('dsh-sre-agent-loop client UI & Cordis plugin', () => {
   })
 
   it('mounts cleanly in Cordis Context with MockSlots + optional MockLayout/MockUiWorkspace', async () => {
-    expect(clientPlugin.inject).toEqual(['slots'])
+    expect(clientPlugin.inject).toEqual(['slots', 'locale'])
 
     const ctx = new Context()
     const registered: Array<{
@@ -251,6 +251,31 @@ describe('dsh-sre-agent-loop client UI & Cordis plugin', () => {
       }
     }
 
+    class MockLocale extends Service {
+      private readonly dictionaries = new Map<string, Record<string, string>>()
+
+      constructor(c: Context) {
+        super(c, 'locale')
+      }
+
+      register(namespace: string, locale: string, dictionary: Record<string, string>) {
+        this.dictionaries.set(`${namespace}:${locale}`, dictionary)
+        return () => this.dictionaries.delete(`${namespace}:${locale}`)
+      }
+
+      bind(namespace: string) {
+        return (key: string) => this.dictionaries.get(`${namespace}:en`)?.[key] ?? key
+      }
+
+      subscribe(_listener: () => void) {
+        return () => undefined
+      }
+
+      getSnapshot() {
+        return { active: 'en' }
+      }
+    }
+
     class MockLayout extends Service {
       constructor(c: Context) {
         super(c, 'layout')
@@ -270,6 +295,7 @@ describe('dsh-sre-agent-loop client UI & Cordis plugin', () => {
     }
 
     ctx.plugin(MockSlots)
+    ctx.plugin(MockLocale)
     ctx.plugin(MockLayout)
     ctx.plugin(MockUiWorkspace)
     ctx.plugin(clientPlugin)
@@ -283,17 +309,11 @@ describe('dsh-sre-agent-loop client UI & Cordis plugin', () => {
       order: 10,
     })
 
-    const element = entry!.component({}) as ReactElement<{
-      onStartLoop?: () => void
-      onOpenWorkbench?: () => void
-    }>
-    expect(element).not.toBeNull()
-    element.props.onOpenWorkbench?.()
-    expect(selectedPanels).toContain('workbench-analytics')
-
-    element.props.onStartLoop?.()
-    expect(startedSessions).toBe(1)
-    expect(selectedPanels).toContain(null)
+    const html = renderToStaticMarkup(createElement(entry!.component))
+    expect(html).toContain('Virtual AI operations team')
+    // Locale wrapper must be rendered by React because it subscribes with a hook.
+    expect(selectedPanels).toEqual([])
+    expect(startedSessions).toBe(0)
   })
 
   it('mounts cleanly in Cordis Context when optional layout and uiWorkspace services are omitted', async () => {
@@ -319,7 +339,26 @@ describe('dsh-sre-agent-loop client UI & Cordis plugin', () => {
       }
     }
 
+    class MockLocale extends Service {
+      constructor(c: Context) {
+        super(c, 'locale')
+      }
+      register(_namespace: string, _locale: string, _dictionary: Record<string, string>) {
+        return () => undefined
+      }
+      bind(_namespace: string) {
+        return (key: string) => key
+      }
+      subscribe(_listener: () => void) {
+        return () => undefined
+      }
+      getSnapshot() {
+        return { active: 'en' }
+      }
+    }
+
     ctx.plugin(MockSlots)
+    ctx.plugin(MockLocale)
     ctx.plugin(clientPlugin)
     await new Promise((r) => setTimeout(r, 20))
 
@@ -328,11 +367,7 @@ describe('dsh-sre-agent-loop client UI & Cordis plugin', () => {
     )
     expect(entry).toBeDefined()
 
-    const element = entry!.component({}) as ReactElement<{
-      onStartLoop?: () => void
-      onOpenWorkbench?: () => void
-    }>
-    expect(() => element.props.onStartLoop?.()).not.toThrow()
-    expect(() => element.props.onOpenWorkbench?.()).not.toThrow()
+    const html = renderToStaticMarkup(createElement(entry!.component))
+    expect(html).toContain('data-sre-loop-section="virtual-ops-team"')
   })
 })

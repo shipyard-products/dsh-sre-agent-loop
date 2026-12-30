@@ -1,0 +1,36 @@
+export const NS = 'sre.virtualOps'
+export const en = {
+  aria: 'Virtual AI operations team', title: 'Virtual AI operations team · observability-driven loop',
+  captain: 'Captain: {name}', subtitle: 'Alertmanager / CloudEvents / Owl triage, read-only observability RCA, isolated worktree repair, and human review.',
+  start: 'Start 4-Bot SRE loop', workbench: 'Open workbench', refresh: 'Refresh', refreshing: 'Refreshing…',
+  drillNotice: 'Drill alert delivered: {created} created, {updated} updated, {suppressed} storm-suppressed',
+  dag: '4-Bot orchestration DAG', entry: 'Entry node', prerequisite: 'Prerequisites: {items}',
+  loadingProfile: 'Loading 4-Bot SRE profile…', noProfile: 'No orchestration profile data',
+  capabilities: 'Optional host capability discovery', capabilitiesHint: 'Host service probes only; independent plugin cards register in the status area above.',
+  incidents: 'Active incident queue', total: 'Total: {count}', filtered: ' · Filter: {status}',
+  noFiltered: 'No incidents currently have status “{status}”.', noIncidents: 'No active incidents. Select “Simulate alert drill” to verify the SRE loop.',
+  source: 'Source: {value}', suppressed: 'Suppressed: {count}', boardCard: 'Board task: {id}',
+  cap_subagentAcp: 'Subagent ACP', cap_connectorOwl: 'Owl observability', cap_connectorOtelProm: 'OTel / Prom',
+  cap_workbenchAnalytics: 'Workbench', cap_connectors: 'Connector bus', cap_credentials: 'Credential store',
+  cap_schedule: 'Scheduled checks', cap_tools: 'Tool registry', cap_webServer: 'HTTP gateway',
+  state_triaging: 'Triaging', state_investigating: 'Investigating', state_repairing: 'Repairing',
+  state_awaiting_human_review: 'Awaiting human review', state_verifying: 'Verifying', state_resolved: 'Resolved', state_failed: 'Failed',
+} as const
+export const zh: Record<keyof typeof en, string> = {
+  aria: '虚拟 AI 运维团队', title: '虚拟 AI 运维团队 · 观测驱动闭环', captain: '领航员：{name}',
+  subtitle: 'Alertmanager / CloudEvents / Owl 自动分诊、只读可观测 RCA、隔离 Worktree 修复与人工门禁审查闭环。',
+  start: '启动 4-Bot SRE 闭环', workbench: '打开工作台看板', refresh: '刷新', refreshing: '刷新中…',
+  drillNotice: '演练告警已投递：新建 {created}，更新 {updated}，风暴抑制 {suppressed}',
+  dag: '4-Bot 编排闭环 DAG', entry: '入口节点', prerequisite: '前置：{items}', loadingProfile: '正在加载 4-Bot SRE Profile…',
+  noProfile: '暂无编排 Profile 数据', capabilities: '宿主可选能力发现矩阵',
+  capabilitiesHint: '仅展示宿主服务探测状态，独立插件卡片由各自插件在上方状态区注册。',
+  incidents: '活跃 Incident 故障闭环队列', total: '总计 {count} 条', filtered: ' · 筛选：{status}',
+  noFiltered: '当前没有处于「{status}」状态的 Incident。', noIncidents: '暂无活跃 Incident，可点击「模拟告警演练」验证 SRE 闭环流程。',
+  source: '来源：{value}', suppressed: '抑制次数：{count}', boardCard: '看板卡片：{id}',
+  cap_subagentAcp: '子代理 ACP', cap_connectorOwl: 'Owl 可观测', cap_connectorOtelProm: 'OTel / Prom',
+  cap_workbenchAnalytics: '工作台看板', cap_connectors: '连接器总线', cap_credentials: '凭据托管',
+  cap_schedule: '定时回检', cap_tools: '工具注册表', cap_webServer: 'HTTP 网关',
+  state_triaging: '分诊中', state_investigating: '诊断中', state_repairing: '修复中',
+  state_awaiting_human_review: '待人审', state_verifying: '回检中', state_resolved: '已解决', state_failed: '已失败',
+}
+export type SreLocaleKey = keyof typeof en
