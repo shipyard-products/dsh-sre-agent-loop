@@ -1,7 +1,8 @@
-import { createElement, type ReactElement } from 'react'
+import { createElement, useSyncExternalStore, type ReactElement } from 'react'
 import type { Context } from '@deepseek-ai/cordis'
 import { SRE_LOOP_CSS } from './styles.js'
 import { VirtualOpsTeamSection } from './VirtualOpsTeamSection.js'
+import { en, NS, zh, type SreLocaleKey } from './locales.js'
 
 export * from './VirtualOpsTeamSection.js'
 export * from './transport.js'
@@ -23,6 +24,12 @@ interface ScopedContextLike {
 }
 
 interface ClientContextLike {
+  locale?: {
+    register(ns: string, locale: string, dictionary: Record<string, string>): () => void
+    bind(ns: string): (key: string) => string
+    subscribe(listener: () => void): () => void
+    getSnapshot(): { active: string }
+  }
   slots: {
     inject(slotName: string, factory: () => () => void): () => void
     register(
@@ -34,11 +41,33 @@ interface ClientContextLike {
   effect(fn: () => (() => void) | void, label?: string): void
 }
 
-export const inject = ['slots']
+export const inject = ['slots', 'locale']
 
 export function apply(ctx: Context): void {
   const client = ctx as unknown as ClientContextLike
-  if (!client.slots) return
+  if (!client.slots || !client.locale) return
+  const locale = client.locale
+  client.effect(() => locale.register(NS, 'en', en), 'dsh-sre-agent-loop: English copy')
+  client.effect(() => locale.register(NS, 'zh', zh), 'dsh-sre-agent-loop: Chinese copy')
+
+  const LocalizedSection = (): ReactElement => {
+    useSyncExternalStore(
+      (listener) => locale.subscribe(listener),
+      () => locale.getSnapshot().active,
+      () => locale.getSnapshot().active,
+    )
+    const bound = locale.bind(NS)
+    const t = (key: SreLocaleKey, values?: Record<string, string | number>): string => {
+      let value = bound(key)
+      for (const [name, replacement] of Object.entries(values ?? {})) value = value.replaceAll(`{${name}}`, String(replacement))
+      return value
+    }
+    return createElement(VirtualOpsTeamSection, {
+      t,
+      onStartLoop: handleStartLoop,
+      onOpenWorkbench: handleOpenWorkbench,
+    })
+  }
 
   let layoutRef: LayoutServiceLike | undefined
   let workspaceRef: UiWorkspaceServiceLike | undefined
@@ -103,11 +132,7 @@ export function apply(ctx: Context): void {
         id: 'sre-virtual-ops-team',
         order: 10,
       },
-      () =>
-        createElement(VirtualOpsTeamSection, {
-          onStartLoop: handleStartLoop,
-          onOpenWorkbench: handleOpenWorkbench,
-        }),
+      LocalizedSection,
     ),
   )
 }
