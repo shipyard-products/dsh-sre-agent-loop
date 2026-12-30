@@ -10,8 +10,10 @@ import type {
   SreProfileTask,
 } from '../types.js'
 import { createHttpSreTransport, type SreClientTransport } from './transport.js'
+import { en, zh, type SreLocaleKey } from './locales.js'
 
 export interface VirtualOpsTeamSectionProps {
+  readonly t?: (key: SreLocaleKey, values?: Record<string, string | number>) => string
   readonly transport?: SreClientTransport
   readonly initialStatus?: SreLoopStatus
   readonly initialProfile?: SreClosedLoopProfile
@@ -34,40 +36,41 @@ const EMPTY_COUNTS: IncidentCounts = {
 
 const CAPABILITY_ITEMS: ReadonlyArray<{
   readonly key: keyof OptionalCapabilities
-  readonly label: string
+  readonly label: SreLocaleKey
 }> = [
-  { key: 'subagentAcp', label: 'Subagent ACP' },
-  { key: 'connectorOwl', label: 'Owl 可观测' },
-  { key: 'connectorOtelProm', label: 'OTel / Prom' },
-  { key: 'workbenchAnalytics', label: '工作台看板' },
-  { key: 'connectors', label: '连接器总线' },
-  { key: 'credentials', label: '凭据托管' },
-  { key: 'schedule', label: '定时回检' },
-  { key: 'tools', label: '工具注册表' },
-  { key: 'webServer', label: 'HTTP 网关' },
+  { key: 'subagentAcp', label: 'cap_subagentAcp' },
+  { key: 'connectorOwl', label: 'cap_connectorOwl' },
+  { key: 'connectorOtelProm', label: 'cap_connectorOtelProm' },
+  { key: 'workbenchAnalytics', label: 'cap_workbenchAnalytics' },
+  { key: 'connectors', label: 'cap_connectors' },
+  { key: 'credentials', label: 'cap_credentials' },
+  { key: 'schedule', label: 'cap_schedule' },
+  { key: 'tools', label: 'cap_tools' },
+  { key: 'webServer', label: 'cap_webServer' },
 ]
 
 const INCIDENT_STATE_ITEMS: ReadonlyArray<{
   readonly status: IncidentStatus
-  readonly label: string
+  readonly label: SreLocaleKey
 }> = [
-  { status: 'triaging', label: '分诊中' },
-  { status: 'investigating', label: '诊断中' },
-  { status: 'repairing', label: '修复中' },
-  { status: 'awaiting_human_review', label: '待人审' },
-  { status: 'verifying', label: '回检中' },
-  { status: 'resolved', label: '已解决' },
-  { status: 'failed', label: '已失败' },
+  { status: 'triaging', label: 'state_triaging' },
+  { status: 'investigating', label: 'state_investigating' },
+  { status: 'repairing', label: 'state_repairing' },
+  { status: 'awaiting_human_review', label: 'state_awaiting_human_review' },
+  { status: 'verifying', label: 'state_verifying' },
+  { status: 'resolved', label: 'state_resolved' },
+  { status: 'failed', label: 'state_failed' },
 ]
 
-const STATUS_LABELS: Readonly<Record<IncidentStatus, string>> = {
-  triaging: '分诊中',
-  investigating: '诊断中',
-  repairing: '修复中',
-  awaiting_human_review: '待人审',
-  verifying: '回检中',
-  resolved: '已解决',
-  failed: '已失败',
+const STATUS_KEYS: Readonly<Record<IncidentStatus, SreLocaleKey>> = {
+  triaging: 'state_triaging', investigating: 'state_investigating', repairing: 'state_repairing',
+  awaiting_human_review: 'state_awaiting_human_review', verifying: 'state_verifying', resolved: 'state_resolved', failed: 'state_failed',
+}
+
+const defaultT = (key: SreLocaleKey, values?: Record<string, string | number>) => {
+  let value: string = zh[key] ?? en[key]
+  for (const [name, replacement] of Object.entries(values ?? {})) value = value.replaceAll(`{${name}}`, String(replacement))
+  return value
 }
 
 function getBotDisplayLabel(
@@ -113,6 +116,7 @@ export function createDrillAlertPayload(nowIso = new Date().toISOString()) {
 }
 
 export function VirtualOpsTeamSection({
+  t = defaultT,
   transport,
   initialStatus,
   initialProfile,
@@ -196,14 +200,18 @@ export function VirtualOpsTeamSection({
       const result = await resolvedTransport.ingestAlert(createDrillAlertPayload())
       await refresh()
       setNotice(
-        `演练告警已投递：新建 ${result.created}，更新 ${result.updated}，风暴抑制 ${result.suppressed}`,
+        t('drillNotice', {
+          created: result.created,
+          updated: result.updated,
+          suppressed: result.suppressed,
+        }),
       )
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
       setDrilling(false)
     }
-  }, [refresh, resolvedTransport])
+  }, [refresh, resolvedTransport, t])
 
   const memberMap = useMemo(() => {
     const map = new Map<string, SreProfileMember>()
@@ -228,24 +236,24 @@ export function VirtualOpsTeamSection({
     <section
       className="sre-loop-root"
       data-sre-loop-section="virtual-ops-team"
-      aria-label="虚拟 AI 运维团队"
+      aria-label={t('aria')}
     >
       <header className="sre-loop-header">
         <div className="sre-loop-header-main">
           <div className="sre-loop-title-row">
-            <h3 className="sre-loop-title">虚拟 AI 运维团队 · 观测驱动闭环</h3>
+            <h3 className="sre-loop-title">{t('title')}</h3>
             <span className="sre-loop-profile-badge" data-sre-profile-badge>
               {profile?.id ?? status?.loadedProfiles[0] ?? 'sre-closed-loop'}
             </span>
             {profile?.captainPersona && (
               <span className="sre-loop-captain-badge">
-                领航员: {profile.captainPersona}
+                {t('captain', { name: profile.captainPersona })}
               </span>
             )}
           </div>
           <p className="sre-loop-subtitle">
             {profile?.description ??
-              'Alertmanager / CloudEvents / Owl 自动分诊、只读可观测 RCA、隔离 Worktree 修复与人工门禁审查闭环。'}
+              t('subtitle')}
           </p>
         </div>
 
@@ -256,7 +264,7 @@ export function VirtualOpsTeamSection({
             data-sre-action="start-loop"
             onClick={() => onStartLoop?.()}
           >
-            启动 4-Bot SRE 闭环
+            {t('start')}
           </button>
           <button
             type="button"
@@ -264,7 +272,7 @@ export function VirtualOpsTeamSection({
             data-sre-action="open-workbench"
             onClick={() => onOpenWorkbench?.()}
           >
-            打开工作台看板
+            {t('workbench')}
           </button>
           <button
             type="button"
@@ -273,7 +281,7 @@ export function VirtualOpsTeamSection({
             disabled={loading}
             onClick={() => void refresh()}
           >
-            {loading ? '刷新中…' : '刷新'}
+            {t(loading ? 'refreshing' : 'refresh')}
           </button>
         </div>
       </header>
@@ -292,7 +300,7 @@ export function VirtualOpsTeamSection({
       {/* 4-Bot 编排闭环 DAG */}
       <div className="sre-loop-section" data-sre-subsection="dag">
         <div className="sre-loop-section-head">
-          <h4 className="sre-loop-section-title">4-Bot 编排闭环 DAG</h4>
+          <h4 className="sre-loop-section-title">{t('dag')}</h4>
           {profile && (
             <div className="sre-loop-section-meta">
               <span className="sre-loop-policy-chip">
@@ -332,8 +340,8 @@ export function VirtualOpsTeamSection({
                     )}
                     <span className="sre-loop-dag-deps">
                       {task.dependencies.length > 0
-                        ? `前置: ${task.dependencies.join(', ')}`
-                        : '入口节点'}
+                        ? t('prerequisite', { items: task.dependencies.join(', ') })
+                        : t('entry')}
                     </span>
                   </div>
                 </article>
@@ -342,7 +350,7 @@ export function VirtualOpsTeamSection({
           </div>
         ) : (
           <div className="sre-loop-empty">
-            {loading ? '正在加载 4-Bot SRE Profile…' : '暂无编排 Profile 数据'}
+            {loading ? t('loadingProfile') : t('noProfile')}
           </div>
         )}
       </div>
@@ -350,9 +358,9 @@ export function VirtualOpsTeamSection({
       {/* 宿主可选能力发现矩阵 */}
       <div className="sre-loop-section" data-sre-subsection="capabilities">
         <div className="sre-loop-section-head">
-          <h4 className="sre-loop-section-title">宿主可选能力发现矩阵</h4>
+          <h4 className="sre-loop-section-title">{t('capabilities')}</h4>
           <span className="sre-loop-section-meta">
-            仅展示宿主服务探测状态，独立插件卡片由各自插件在上方状态区注册
+            {t('capabilitiesHint')}
           </span>
         </div>
 
@@ -369,7 +377,7 @@ export function VirtualOpsTeamSection({
                 data-enabled={enabled ? 'true' : 'false'}
               >
                 <span className="sre-loop-cap-dot" aria-hidden="true" />
-                <span>{label}</span>
+                <span>{t(label)}</span>
                 <span className="sre-loop-cap-key">{key}</span>
               </span>
             )
@@ -380,10 +388,10 @@ export function VirtualOpsTeamSection({
       {/* 活跃 Incident 故障闭环队列 */}
       <div className="sre-loop-section" data-sre-subsection="incidents">
         <div className="sre-loop-section-head">
-          <h4 className="sre-loop-section-title">活跃 Incident 故障闭环队列</h4>
+          <h4 className="sre-loop-section-title">{t('incidents')}</h4>
           <span className="sre-loop-section-meta">
-            总计 {counts.total} 条
-            {statusFilter ? ` · 筛选: ${STATUS_LABELS[statusFilter]}` : ''}
+            {t('total', { count: counts.total })}
+            {statusFilter ? t('filtered', { status: t(STATUS_KEYS[statusFilter]) }) : ''}
           </span>
         </div>
 
@@ -402,7 +410,7 @@ export function VirtualOpsTeamSection({
                   setStatusFilter((prev) => (prev === stateKey ? null : stateKey))
                 }
               >
-                <span className="sre-loop-counter-label">{label}</span>
+                <span className="sre-loop-counter-label">{t(label)}</span>
                 <span className="sre-loop-counter-value">{count}</span>
               </button>
             )
@@ -427,15 +435,15 @@ export function VirtualOpsTeamSection({
                   <span className="sre-loop-incident-service">{inc.service}</span>
                   <span className="sre-loop-incident-title">{inc.title}</span>
                   <span className="sre-loop-status-pill">
-                    {STATUS_LABELS[inc.status]}
+                    {t(STATUS_KEYS[inc.status])}
                   </span>
                 </div>
                 <div className="sre-loop-incident-meta">
-                  <span>来源: {inc.source}</span>
-                  <span>抑制次数: {inc.suppressedCount}</span>
+                  <span>{t('source', { value: inc.source })}</span>
+                  <span>{t('suppressed', { count: inc.suppressedCount })}</span>
                   {inc.boardTaskId && (
                     <span className="sre-loop-board-badge" data-sre-board-task={inc.boardTaskId}>
-                      看板卡片: {inc.boardTaskId}
+                      {t('boardCard', { id: inc.boardTaskId })}
                     </span>
                   )}
                 </div>
@@ -445,8 +453,8 @@ export function VirtualOpsTeamSection({
         ) : (
           <div className="sre-loop-empty">
             {statusFilter
-              ? `当前没有处于「${STATUS_LABELS[statusFilter]}」状态的 Incident`
-              : '暂无活跃 Incident，可点击「模拟告警演练」验证 SRE 闭环流程'}
+              ? t('noFiltered', { status: t(STATUS_KEYS[statusFilter]) })
+              : t('noIncidents')}
           </div>
         )}
       </div>
